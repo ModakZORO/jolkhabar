@@ -772,12 +772,12 @@
       </div>
 
       <div class="auth-tabs">
-        <button id="tabRegister" class="auth-tab active" onclick="switchAuthTab('register')">Register</button>
-        <button id="tabLogin" class="auth-tab" onclick="switchAuthTab('login')">Login</button>
+        <button id="tabRegister" type="button" class="auth-tab active" onclick="switchAuthTab('register')">Register</button>
+        <button id="tabLogin" type="button" class="auth-tab" onclick="switchAuthTab('login')">Login</button>
       </div>
 
       <!-- Register Form -->
-      <form id="registerForm" onsubmit="submitRegister(event)">
+      <form id="registerForm" action="javascript:void(0)" onsubmit="return submitRegister(event)">
         <div class="field-group">
           <label>Username</label>
           <input type="text" id="regUsername" placeholder="Choose a username" required />
@@ -794,7 +794,7 @@
       </form>
 
       <!-- Login Form -->
-      <form id="loginForm" class="hidden" onsubmit="submitLogin(event)">
+      <form id="loginForm" action="javascript:void(0)" class="hidden" onsubmit="return submitLogin(event)">
         <div class="field-group">
           <label>Email or Phone Number</label>
           <input type="text" id="loginContact" placeholder="Enter registered email or phone number" required />
@@ -824,5 +824,4 @@
         </ul>
         <div class="nav-actions">
           <span id="userBadge" class="user-pill"></span>
-          <button id="logoutBtn" class="btn-ghost" onclick="logoutUser()">Logout</button>
-          <button class="order-btn-nav" onclick="openCartModal()">Plate (<span id="cartCount">0</span>)
+          <button id="logoutBtn" type="button" class="btn-ghost" onclick="logoutUser()">Logout<
