@@ -772,38 +772,38 @@
       </div>
 
       <div class="auth-tabs">
-        <button id="tabRegister" type="button" class="auth-tab active" onclick="switchAuthTab('register')">Register</button>
-        <button id="tabLogin" type="button" class="auth-tab" onclick="switchAuthTab('login')">Login</button>
+        <button id="tabRegister" type="button" class="auth-tab active">Register</button>
+        <button id="tabLogin" type="button" class="auth-tab">Login</button>
       </div>
 
       <!-- Register Form -->
-      <form id="registerForm" action="javascript:void(0)" onsubmit="return submitRegister(event)">
+      <form id="registerForm" novalidate>
         <div class="field-group">
           <label>Username</label>
-          <input type="text" id="regUsername" placeholder="Choose a username" required />
+          <input type="text" id="regUsername" placeholder="Choose a username" />
         </div>
         <div class="field-group">
           <label>Email or Phone Number</label>
-          <input type="text" id="regContact" placeholder="Enter email or phone number" required />
+          <input type="text" id="regContact" placeholder="Enter email or phone number" />
         </div>
         <div class="field-group">
           <label>Password</label>
-          <input type="password" id="regPassword" placeholder="Create a password" required />
+          <input type="password" id="regPassword" placeholder="Create a password" />
         </div>
-        <button type="submit" class="submit-btn">Register Account</button>
+        <button type="submit" id="registerSubmitBtn" class="submit-btn">Register Account</button>
       </form>
 
       <!-- Login Form -->
-      <form id="loginForm" action="javascript:void(0)" class="hidden" onsubmit="return submitLogin(event)">
+      <form id="loginForm" class="hidden" novalidate>
         <div class="field-group">
           <label>Email or Phone Number</label>
-          <input type="text" id="loginContact" placeholder="Enter registered email or phone number" required />
+          <input type="text" id="loginContact" placeholder="Enter registered email or phone number" />
         </div>
         <div class="field-group">
           <label>Password</label>
-          <input type="password" id="loginPassword" placeholder="Enter your password" required />
+          <input type="password" id="loginPassword" placeholder="Enter your password" />
         </div>
-        <button type="submit" class="submit-btn">Login & Enter</button>
+        <button type="submit" id="loginSubmitBtn" class="submit-btn">Login & Enter</button>
       </form>
 
       <div id="authMessage" class="status-msg"></div>
@@ -824,4 +824,11 @@
         </ul>
         <div class="nav-actions">
           <span id="userBadge" class="user-pill"></span>
-          <button id="logoutBtn" type="button" class="btn-ghost" onclick="logoutUser()">Logout<
+          <button id="logoutBtn" type="button" class="btn-ghost">Logout</button>
+          <button id="openCartBtn" type="button" class="order-btn-nav">Plate (<span id="cartCount">0</span>)</button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="he
