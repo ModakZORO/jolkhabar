@@ -81,6 +81,50 @@
       100% { transform: translate(-40px, 70px) scale(0.95); }
     }
 
+    /* Full-Screen Entry Gate (Register & Login First) */
+    .entry-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: radial-gradient(circle at top, rgba(255, 94, 20, 0.16), rgba(8, 9, 13, 0.97) 65%);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .entry-card {
+      width: 100%;
+      max-width: 430px;
+      background: #12151e;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 1.8rem;
+      color: #fff;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    .entry-brand {
+      text-align: center;
+      margin-bottom: 1.3rem;
+    }
+
+    .entry-brand .logo {
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .entry-brand p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -253,7 +297,7 @@
     }
 
     .showcase-section {
-      padding: 2rem 0 6rem;
+      padding: 2rem 0 5rem;
     }
 
     .section-header {
@@ -277,12 +321,17 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 2.2rem;
-      perspective: 1000px;
+      perspective: 1100px;
     }
 
     .card-wrapper {
       transform-style: preserve-3d;
       will-change: transform;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-wrapper.card-pressed {
+      transform: perspective(1100px) translateZ(-36px) rotateX(6deg) scale(0.965) !important;
     }
 
     .food-card {
@@ -297,6 +346,13 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card-wrapper.card-pressed .food-card {
+      border-color: rgba(255, 170, 0, 0.45);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
     }
 
     .card-img-container {
@@ -402,7 +458,63 @@
       transform: translateY(-2px);
     }
 
-    /* Modals for Auth, Cart & Receipt */
+    /* Bottom Robot Mascot Section */
+    .robot-zone {
+      padding: 1rem 0 3.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.75rem;
+    }
+
+    .bot-wrap {
+      cursor: pointer;
+      animation: botFloat 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 12px 24px rgba(0, 229, 255, 0.2));
+    }
+
+    .bot-eye {
+      animation: botBlink 4s infinite;
+      transform-origin: center;
+    }
+
+    .bot-antenna-tip {
+      animation: botPulse 1.8s ease-in-out infinite;
+    }
+
+    .bot-wrap.bot-wave .bot-arm-right {
+      transform-origin: 82px 66px;
+      animation: botWaveAnim 0.7s ease-in-out 2;
+    }
+
+    @keyframes botFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes botBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+
+    @keyframes botPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    @keyframes botWaveAnim {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-28deg); }
+    }
+
+    .bot-caption {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Modals for Cart & Receipt */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -413,10 +525,6 @@
       justify-content: center;
       padding: 1rem;
       z-index: 1000;
-    }
-
-    .hidden {
-      display: none !important;
     }
 
     .modal-box {
@@ -453,7 +561,7 @@
 
     .auth-tab {
       flex: 1;
-      padding: 0.6rem;
+      padding: 0.65rem;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.04);
@@ -655,127 +763,66 @@
   <div class="glow-sphere glow-1"></div>
   <div class="glow-sphere glow-2"></div>
 
-  <header>
-    <nav>
-      <div class="logo">
-        JOLKHABAR <span class="logo-dot"></span>
-      </div>
-      <ul class="nav-links">
-        <li><a href="#menu">Daily Special</a></li>
-        <li><a href="#about">Story</a></li>
-        <li><a href="#contact">Locate Us</a></li>
-      </ul>
-      <div class="nav-actions">
-        <span id="userBadge" class="user-pill hidden"></span>
-        <button id="authOpenBtn" class="btn-ghost" onclick="openAuthModal('login')">Login / Register</button>
-        <button id="logoutBtn" class="btn-ghost hidden" onclick="logoutUser()">Logout</button>
-        <button class="order-btn-nav" onclick="openCartModal()">Plate (<span id="cartCount">0</span>)</button>
-      </div>
-    </nav>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-badge">
-        <span>🔥</span> Freshly Wok-Tossed & Handcrafted
-      </div>
-      <h1 class="hero-title">
-        Authentic Flavors, <span>Elevated Taste.</span>
-      </h1>
-      <p class="hero-subtitle">
-        Register or log in to add fresh street bites to your plate, complete a test payment, and receive an itemized digital receipt.
-      </p>
-    </section>
-
-    <section class="showcase-section" id="menu">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">Today's Signature Specials</h2>
-          <p class="section-sub">Select items to add to your plate and generate your order receipt</p>
-        </div>
+  <!-- FIRST SCREEN: REGISTER & LOGIN GATE -->
+  <div id="entryGate" class="entry-gate">
+    <div class="entry-card">
+      <div class="entry-brand">
+        <div class="logo">JOLKHABAR <span class="logo-dot"></span></div>
+        <p>Register first, then log in to enter the menu</p>
       </div>
 
-      <div class="cards-grid">
-        <!-- CARD 1 -->
-        <div class="card-wrapper" data-tilt>
-          <div class="food-card">
-            <div class="card-img-container">
-              <span class="badge-tag"><span class="badge-dot"></span> Chef's Wok Choice</span>
-              <img src="Chowmin.jpg" alt="Kolkata Desi Chowmin" loading="lazy">
-              <div class="price-badge">₹90</div>
-            </div>
-            <div class="card-details">
-              <div>
-                <h3 class="item-title">Kolkata Desi Chowmin</h3>
-                <p class="item-desc">High-heat wok-tossed noodles coated in house spices, crisp seasonal veggies, and signature zesty sauces.</p>
-              </div>
-              <button class="action-btn" onclick="addToPlate('Kolkata Desi Chowmin', 90)">
-                <span>Add to Plate — ₹90</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- CARD 2 -->
-        <div class="card-wrapper" data-tilt>
-          <div class="food-card">
-            <div class="card-img-container">
-              <span class="badge-tag"><span class="badge-dot"></span> Golden & Flaky</span>
-              <img src="Paratha.jpg" alt="Special Paratha" loading="lazy">
-              <div class="price-badge">₹60</div>
-            </div>
-            <div class="card-details">
-              <div>
-                <h3 class="item-title">Golden Tawa Paratha</h3>
-                <p class="item-desc">Crisp layered flatbread seared hot on the tawa with rich aromatic seasoning for hearty tiffin cravings.</p>
-              </div>
-              <button class="action-btn" onclick="addToPlate('Golden Tawa Paratha', 60)">
-                <span>Add to Plate — ₹60</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- CARD 3 -->
-        <div class="card-wrapper" data-tilt>
-          <div class="food-card">
-            <div class="card-img-container">
-              <span class="badge-tag"><span class="badge-dot"></span> Evening Platter</span>
-              <img src="Some items.jpg" alt="Jolkhabar Special Platter" loading="lazy">
-              <div class="price-badge">₹120</div>
-            </div>
-            <div class="card-details">
-              <div>
-                <h3 class="item-title">Jolkhabar Special Platter</h3>
-                <p class="item-desc">A curated combo of hot evening snacks crafted fresh for sharing and classic jolkhabar satisfaction.</p>
-              </div>
-              <button class="action-btn" onclick="addToPlate('Jolkhabar Special Platter', 120)">
-                <span>Add to Plate — ₹120</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="about" style="padding-bottom: 3rem; color: var(--text-muted);">
-      <h2 class="section-title" style="color: #fff; margin-bottom: 0.6rem;">Our Story</h2>
-      <p>Crafted with authentic spices and fresh ingredients for everyday tiffin and street-style indulgence.</p>
-    </section>
-
-    <section id="contact" style="padding-bottom: 4rem; color: var(--text-muted);">
-      <h2 class="section-title" style="color: #fff; margin-bottom: 0.6rem;">Locate Us</h2>
-      <p>Howrah, West Bengal • Online & Custom Tiffin Orders</p>
-    </section>
-  </main>
-
-  <!-- REGISTER & LOGIN MODAL -->
-  <div id="authModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <button class="modal-close" onclick="closeAuthModal()">&times;</button>
       <div class="auth-tabs">
-        <button id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
-        <button id="tabRegister" class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+        <button id="tabRegister" class="auth-tab active" onclick="switchAuthTab('register')">Register</button>
+        <button id="tabLogin" class="auth-tab" onclick="switchAuthTab('login')">Login</button>
       </div>
 
-      <!-- Log
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="submitRegister(event)">
+        <div class="field-group">
+          <label>Username</label>
+          <input type="text" id="regUsername" placeholder="Choose a username" required />
+        </div>
+        <div class="field-group">
+          <label>Email or Phone Number</label>
+          <input type="text" id="regContact" placeholder="Enter email or phone number" required />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Create a password" required />
+        </div>
+        <button type="submit" class="submit-btn">Register Account</button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="hidden" onsubmit="submitLogin(event)">
+        <div class="field-group">
+          <label>Email or Phone Number</label>
+          <input type="text" id="loginContact" placeholder="Enter registered email or phone number" required />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="submit-btn">Login & Enter</button>
+      </form>
+
+      <div id="authMessage" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- MAIN PAGE (SHOWN AFTER LOGIN) -->
+  <div id="mainApp" class="hidden">
+    <header>
+      <nav>
+        <div class="logo">
+          JOLKHABAR <span class="logo-dot"></span>
+        </div>
+        <ul class="nav-links">
+          <li><a href="#menu">Daily Special</a></li>
+          <li><a href="#about">Story</a></li>
+          <li><a href="#contact">Locate Us</a></li>
+        </ul>
+        <div class="nav-actions">
+          <span id="userBadge" class="user-pill"></span>
+          <button id="logoutBtn" class="btn-ghost" onclick="logoutUser()">Logout</button>
+          <button class="order-btn-nav" onclick="openCartModal()">Plate (<span id="cartCount">0</span>)
