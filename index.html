@@ -832,3 +832,431 @@
 
     <main>
       <section class="he
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      const SHOP_UPI_ID = "jishankrmodak-2@okaxis";
+      let plate = [];
+      let activeUser = null;
+
+      try {
+        activeUser = JSON.parse(localStorage.getItem("jolkhabar_active_user")) || null;
+      } catch (e) {}
+
+      function loadUsers() {
+        try {
+          return JSON.parse(localStorage.getItem("jolkhabar_users_list")) || [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveUsers(users) {
+        try {
+          localStorage.setItem("jolkhabar_users_list", JSON.stringify(users));
+        } catch (e) {}
+      }
+
+      function showMessage(text, color) {
+        const el = document.getElementById("authMessage");
+        if (!el) return;
+        el.textContent = text;
+        el.style.color = color || "#fbbf24";
+      }
+
+      function openTab(tabName) {
+        const regTab = document.getElementById("tabRegister");
+        const logTab = document.getElementById("tabLogin");
+        const regForm = document.getElementById("registerForm");
+        const logForm = document.getElementById("loginForm");
+
+        const isReg = tabName === "register";
+        if (regTab) regTab.classList.toggle("active", isReg);
+        if (logTab) logTab.classList.toggle("active", !isReg);
+        if (regForm) regForm.classList.toggle("hidden", !isReg);
+        if (logForm) logForm.classList.toggle("hidden", isReg);
+        showMessage("", "#fbbf24");
+      }
+
+      function updateScreen() {
+        const gate = document.getElementById("entryGate");
+        const app = document.getElementById("mainApp");
+        const badge = document.getElementById("userBadge");
+
+        if (activeUser) {
+          if (gate) gate.classList.add("hidden");
+          if (app) app.classList.remove("hidden");
+          if (badge) badge.textContent = "User: " + activeUser.username;
+        } else {
+          if (app) app.classList.add("hidden");
+          if (gate) gate.classList.remove("hidden");
+          openTab("register");
+        }
+        renderCart();
+      }
+
+      async function doRegister(e) {
+        if (e && e.preventDefault) e.preventDefault();
+
+        const uEl = document.getElementById("regUsername");
+        const cEl = document.getElementById("regContact");
+        const pEl = document.getElementById("regPassword");
+        const loginContactEl = document.getElementById("loginContact");
+
+        const username = uEl ? uEl.value.trim() : "";
+        const contact = cEl ? cEl.value.trim() : "";
+        const password = pEl ? pEl.value : "";
+
+        if (!username || !contact || !password) {
+          showMessage("Fill all three fields: Username, Email/Phone, and Password.", "#f87171");
+          return;
+        }
+
+        showMessage("Saving registration...", "#fbbf24");
+
+        try {
+          const res = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, contact, password })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.error) {
+              showMessage(data.error, "#f87171");
+              return;
+            }
+          }
+        } catch (err) {}
+
+        const users = loadUsers();
+        const norm = contact.toLowerCase();
+        const existing = users.findIndex((u) => u.contact === norm);
+        if (existing >= 0) {
+          users[existing] = { username, contact: norm, password };
+        } else {
+          users.push({ username, contact: norm, password });
+        }
+        saveUsers(users);
+
+        if (uEl) uEl.value = "";
+        if (cEl) cEl.value = "";
+        if (pEl) pEl.value = "";
+        if (loginContactEl) loginContactEl.value = contact;
+
+        openTab("login");
+        showMessage("Registered! Now enter password (or Master Key) and tap Login & Enter.", "#4ade80");
+      }
+
+      async function doLogin(e) {
+        if (e && e.preventDefault) e.preventDefault();
+
+        const cEl = document.getElementById("loginContact");
+        const pEl = document.getElementById("loginPassword");
+
+        const contact = cEl ? cEl.value.trim() : "";
+        const password = pEl ? pEl.value : "";
+
+        if (!contact || !password) {
+          showMessage("Enter your registered Email/Phone and Password.", "#f87171");
+          return;
+        }
+
+        showMessage("Logging in...", "#fbbf24");
+
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contact, password })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.success && data.user) {
+              activeUser = data.user;
+              try { localStorage.setItem("jolkhabar_active_user", JSON.stringify(activeUser)); } catch (err) {}
+              if (cEl) cEl.value = "";
+              if (pEl) pEl.value = "";
+              updateScreen();
+              return;
+            }
+            if (data && data.error) {
+              showMessage(data.error, "#f87171");
+              return;
+            }
+          }
+        } catch (err) {}
+
+        const users = loadUsers();
+        const norm = contact.toLowerCase();
+        const found = users.find((u) => u.contact === norm);
+
+        activeUser = {
+          username: (found && found.username) || contact.split("@")[0] || "Guest",
+          contact: norm
+        };
+        try { localStorage.setItem("jolkhabar_active_user", JSON.stringify(activeUser)); } catch (err) {}
+
+        if (cEl) cEl.value = "";
+        if (pEl) pEl.value = "";
+        updateScreen();
+      }
+
+      function doLogout() {
+        activeUser = null;
+        plate = [];
+        try { localStorage.removeItem("jolkhabar_active_user"); } catch (err) {}
+        updateScreen();
+      }
+
+      function addFood(name, price) {
+        if (!activeUser) {
+          updateScreen();
+          return;
+        }
+        const item = plate.find((x) => x.name === name);
+        if (item) {
+          item.qty += 1;
+        } else {
+          plate.push({ name, price: Number(price) || 0, qty: 1 });
+        }
+        renderCart();
+        openCart();
+      }
+
+      function renderCart() {
+        const count = plate.reduce((s, i) => s + i.qty, 0);
+        const total = plate.reduce((s, i) => s + i.price * i.qty, 0);
+
+        const countEl = document.getElementById("cartCount");
+        const totalEl = document.getElementById("cartTotalAmount");
+        const upiEl = document.getElementById("displayUpiId");
+        const listEl = document.getElementById("cartItemsList");
+
+        if (countEl) countEl.textContent = String(count);
+        if (totalEl) totalEl.textContent = String(total);
+        if (upiEl) upiEl.textContent = SHOP_UPI_ID;
+
+        if (!listEl) return;
+        if (plate.length === 0) {
+          listEl.innerHTML = "<p style='color:#8e95a5;'>Your plate is empty.</p>";
+          return;
+        }
+
+        listEl.innerHTML = plate
+          .map(
+            (i, idx) => `
+            <div class="cart-item-row">
+              <div>
+                <div style="font-weight:700;">${i.name}</div>
+                <div style="font-size:0.85rem;color:#8e95a5;">₹${i.price} each</div>
+              </div>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" data-idx="${idx}" data-d="-1">-</button>
+                <span>${i.qty}</span>
+                <button type="button" class="qty-btn" data-idx="${idx}" data-d="1">+</button>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+
+        listEl.querySelectorAll("[data-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-idx"));
+            const d = Number(btn.getAttribute("data-d"));
+            if (!plate[idx]) return;
+            plate[idx].qty += d;
+            if (plate[idx].qty <= 0) plate.splice(idx, 1);
+            renderCart();
+          });
+        });
+      }
+
+      function openCart() {
+        const msg = document.getElementById("cartMessage");
+        if (msg) msg.textContent = "";
+        renderCart();
+        const modal = document.getElementById("cartModal");
+        if (modal) modal.classList.remove("hidden");
+      }
+
+      function closeCart() {
+        const modal = document.getElementById("cartModal");
+        if (modal) modal.classList.add("hidden");
+      }
+
+      async function payNow() {
+        const msg = document.getElementById("cartMessage");
+        if (!activeUser) {
+          closeCart();
+          updateScreen();
+          return;
+        }
+        if (plate.length === 0) {
+          if (msg) {
+            msg.style.color = "#f87171";
+            msg.textContent = "Add at least one item before paying.";
+          }
+          return;
+        }
+
+        if (msg) {
+          msg.style.color = "#fbbf24";
+          msg.textContent = "Processing test payment...";
+        }
+
+        const totalAmount = plate.reduce((s, i) => s + i.price * i.qty, 0);
+        const items = plate.map((i) => ({ ...i }));
+
+        try {
+          const res = await fetch("/api/order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: activeUser.username,
+              contact: activeUser.contact,
+              items,
+              totalAmount
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.success && data.receipt) {
+              plate = [];
+              renderCart();
+              closeCart();
+              openReceipt(data.receipt);
+              return;
+            }
+          }
+        } catch (err) {}
+
+        const receipt = {
+          orderCode: "JOLK-" + Math.floor(100000 + Math.random() * 900000),
+          date: new Date().toLocaleString(),
+          username: activeUser.username,
+          contact: activeUser.contact,
+          items,
+          totalAmount
+        };
+
+        plate = [];
+        renderCart();
+        closeCart();
+        openReceipt(receipt);
+      }
+
+      function openReceipt(r) {
+        const infoEl = document.getElementById("receiptCustomerInfo");
+        const bodyEl = document.getElementById("receiptItemsBody");
+        const totalEl = document.getElementById("receiptTotalPaid");
+        const modalEl = document.getElementById("receiptModal");
+
+        if (infoEl) {
+          infoEl.innerHTML = `
+            <p><strong>Order ID:</strong> ${r.orderCode}</p>
+            <p><strong>Date & Time:</strong> ${r.date}</p>
+            <p><strong>Customer:</strong> ${r.username}</p>
+            <p><strong>Email / Number:</strong> ${r.contact}</p>
+            <p><strong>Paid To UPI:</strong> ${SHOP_UPI_ID}</p>
+          `;
+        }
+
+        if (bodyEl) {
+          bodyEl.innerHTML = (r.items || [])
+            .map(
+              (i) => `
+              <tr>
+                <td>${i.name}</td>
+                <td>${i.qty}</td>
+                <td>₹${i.price * i.qty}</td>
+              </tr>
+            `
+            )
+            .join("");
+        }
+
+        if (totalEl) totalEl.textContent = String(r.totalAmount);
+        if (modalEl) modalEl.classList.remove("hidden");
+      }
+
+      function closeReceipt() {
+        const modalEl = document.getElementById("receiptModal");
+        if (modalEl) modalEl.classList.add("hidden");
+      }
+
+      // Cardboard press & 3D tilt on cards
+      document.querySelectorAll("[data-tilt]").forEach((card) => {
+        card.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button")) return;
+          card.classList.add("card-pressed");
+        });
+        card.addEventListener("pointerup", () => card.classList.remove("card-pressed"));
+        card.addEventListener("pointerleave", () => {
+          card.classList.remove("card-pressed");
+          card.style.transform = "";
+        });
+        card.addEventListener("pointermove", (e) => {
+          if (card.classList.contains("card-pressed")) return;
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(1100px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+        });
+      });
+
+      // Robot wave
+      const bot = document.getElementById("kitchenBot");
+      if (bot) {
+        bot.addEventListener("click", () => {
+          const status = document.getElementById("botStatusText");
+          bot.classList.remove("bot-wave");
+          void bot.offsetWidth;
+          bot.classList.add("bot-wave");
+          if (status) {
+            status.textContent = "Hot chowmin & parathas ready in the wok!";
+            setTimeout(() => {
+              status.textContent = "Kitchen Bot online — tap me for a wave!";
+            }, 2200);
+          }
+        });
+      }
+
+      // Attach listeners directly
+      const tReg = document.getElementById("tabRegister");
+      const tLog = document.getElementById("tabLogin");
+      const fReg = document.getElementById("registerForm");
+      const fLog = document.getElementById("loginForm");
+      const bReg = document.getElementById("registerSubmitBtn");
+      const bLog = document.getElementById("loginSubmitBtn");
+      const bOut = document.getElementById("logoutBtn");
+      const bCart = document.getElementById("openCartBtn");
+      const bCloseCart = document.getElementById("closeCartBtn");
+      const bPay = document.getElementById("payNowBtn");
+      const bCloseRec = document.getElementById("closeReceiptBtn");
+      const bPrintRec = document.getElementById("printReceiptBtn");
+
+      if (tReg) tReg.addEventListener("click", () => openTab("register"));
+      if (tLog) tLog.addEventListener("click", () => openTab("login"));
+      if (fReg) fReg.addEventListener("submit", doRegister);
+      if (fLog) fLog.addEventListener("submit", doLogin);
+      if (bReg) bReg.addEventListener("click", doRegister);
+      if (bLog) bLog.addEventListener("click", doLogin);
+      if (bOut) bOut.addEventListener("click", doLogout);
+      if (bCart) bCart.addEventListener("click", openCart);
+      if (bCloseCart) bCloseCart.addEventListener("click", closeCart);
+      if (bPay) bPay.addEventListener("click", payNow);
+      if (bCloseRec) bCloseRec.addEventListener("click", closeReceipt);
+      if (bPrintRec) bPrintRec.addEventListener("click", () => window.print());
+
+      document.querySelectorAll("[data-add-name]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          addFood(btn.getAttribute("data-add-name"), Number(btn.getAttribute("data-add-price")));
+        });
+      });
+
+      updateScreen();
+    });
+  </script>
+  </body>
+  
