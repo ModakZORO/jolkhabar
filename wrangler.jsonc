@@ -1,7 +1,14 @@
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "jolkhabarsite",
   "main": "worker.js",
   "compatibility_date": "2026-10-27",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    }
+  },
   "assets": {
     "binding": "ASSETS",
     "directory": "."
@@ -10,11 +17,10 @@
     {
       "binding": "DB",
       "database_name": "jolkhabar-db",
-      "database_id": "dd1fd19b-fa84-4590-95f6-6ffe30dfcbdc"
+      "database_id": "dd1fd19b-fe84-4590-95f6-6ffe30dfcbdc"
     }
   ],
   "vars": {
     "SENDER_EMAIL": "no-reply@jolkhabar.dpdns.org"
   }
 }
-
