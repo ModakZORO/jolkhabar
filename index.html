@@ -99,7 +99,7 @@
       <div class="nav-actions">
         <button class="btn-nav outline" onclick="openOrdersView()">My Orders</button>
         <button class="btn-nav outline" onclick="openCart()">Cart <span class="cart-badge" id="cartCount">0</span></button>
-        <button class="btn-nav" id="authBtn" onclick="openAuthModal('login')">Login</button>
+        <button class="btn-nav" id="authBtn" onclick="openAuthModal('login')">Login / Register</button>
       </div>
     </div>
   </nav>
@@ -212,14 +212,14 @@
   <footer>&copy; Jolkhabar Tiffin Corner &bull; UPI: jishankrmodak-1@oksbi</footer>
 
   <script>
-    const API_BASE = "https://jolkhabarsite.YOUR-SUBDOMAIN.workers.dev";
+    const API_BASE = "https://jolkhabarsite.jishankrmodak.workers.dev";
     const UPI_ID = "jishankrmodak-1@oksbi";
     const PAYEE_NAME = "Jolkhabar Tiffin Corner";
 
     const PRODUCTS = [
-      { id: 1, name: "Special Chowmein", category: "Wok Special", price: 60, mrp: 80, desc: "Wok-tossed noodles with crunchy capsicum, cabbage, onions, and sauces.", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=800&q=80" },
-      { id: 2, name: "Crispy Egg & Paneer Roll", category: "Roll Corner", price: 55, mrp: 70, desc: "Flaky golden paratha wrapped with seasoned stuffing, onions, chilies, and lime.", img: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80" },
-      { id: 3, name: "Tawa Stuffed Parathas", category: "Griddle Favorites", price: 50, mrp: 65, desc: "Layered whole wheat parathas served hot with curd and pickle.", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=800&q=80" }
+      { id: 1, name: "Special Chowmein", category: "Wok Special", price: 60, mrp: 80, desc: "Wok-tossed noodles with crunchy capsicum, cabbage, onions, and sauces.", img: "Chowmin.jpg" },
+      { id: 2, name: "Crispy Egg & Paneer Roll", category: "Roll Corner", price: 55, mrp: 70, desc: "Flaky golden paratha wrapped with seasoned stuffing, onions, chilies, and lime.", img: "Some items.jpg" },
+      { id: 3, name: "Tawa Stuffed Parathas", category: "Griddle Favorites", price: 50, mrp: 65, desc: "Layered whole wheat parathas served hot with curd and pickle.", img: "Paratha.jpg" }
     ];
 
     let activeCategory = "All";
@@ -227,19 +227,25 @@
     let token = localStorage.getItem("jkb_token") || "";
     let currentUser = JSON.parse(localStorage.getItem("jkb_user") || "null");
 
+    function showView(view) {
+      document.getElementById("shopView").style.display = view === "shop" ? "block" : "none";
+      document.getElementById("ordersView").style.display = view === "orders" ? "block" : "none";
+    }
+
     function updateAuthUI() {
       const btn = document.getElementById("authBtn");
       if (currentUser) {
         btn.textContent = `${currentUser.name.split(" ")[0]} (Logout)`;
         btn.onclick = logout;
       } else {
-        btn.textContent = "Login";
+        btn.textContent = "Login / Register";
         btn.onclick = () => openAuthModal("login");
       }
     }
 
     function logout() {
-      token = ""; currentUser = null;
+      token = "";
+      currentUser = null;
       localStorage.removeItem("jkb_token");
       localStorage.removeItem("jkb_user");
       updateAuthUI();
@@ -253,11 +259,19 @@
         .join("");
     }
 
-    function setCategory(c) { activeCategory = c; renderCategories(); renderProducts(); }
+    function setCategory(c) {
+      activeCategory = c;
+      renderCategories();
+      renderProducts();
+    }
 
     function renderProducts() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const list = PRODUCTS.filter((p) => (activeCategory === "All" || p.category === activeCategory) && (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
+      const list = PRODUCTS.filter(
+        (p) =>
+          (activeCategory === "All" || p.category === activeCategory) &&
+          (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
+      );
       document.getElementById("productGrid").innerHTML = list.map((p) => {
         const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
         return `<div class="card">
@@ -280,11 +294,18 @@
       if (!currentUser) { openAuthModal("register"); return; }
       const item = cart.find((i) => i.id === id);
       if (item) item.qty += 1;
-      else { const p = PRODUCTS.find((x) => x.id === id); cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 }); }
+      else {
+        const p = PRODUCTS.find((x) => x.id === id);
+        cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      }
       saveCart();
     }
 
-    function buyNow(id) { if (!currentUser) { openAuthModal("register"); return; } addToCart(id); openCart(); }
+    function buyNow(id) {
+      if (!currentUser) { openAuthModal("register"); return; }
+      addToCart(id);
+      openCart();
+    }
 
     function saveCart() {
       localStorage.setItem("jkb_cart", JSON.stringify(cart));
@@ -339,13 +360,19 @@
       document.getElementById("cartTotal").textContent = `₹${cart.reduce((s, i) => s + i.price * i.qty, 0)}`;
     }
 
-    function removeCartItem(idx) { cart.splice(idx, 1); saveCart(); renderCartItems(); updateUpiQr(); }
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      saveCart();
+      renderCartItems();
+      updateUpiQr();
+    }
 
     async function placeOrder() {
       const msg = document.getElementById("orderMsg");
       if (!cart.length) { msg.className = "msg err"; msg.textContent = "Cart is empty."; return; }
       const totalAmount = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      msg.className = "msg"; msg.textContent = "Saving order...";
+      msg.className = "msg";
+      msg.textContent = "Saving order...";
       try {
         const res = await fetch(`${API_BASE}/api/orders`, {
           method: "POST",
@@ -359,17 +386,27 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Order failed");
-        cart = []; saveCart();
+        cart = [];
+        saveCart();
         document.getElementById("masterKeyInput").value = "";
-        msg.className = "msg ok"; msg.textContent = `Saved! Order #${data.order.order_code}`;
+        msg.className = "msg ok";
+        msg.textContent = `Saved! Order #${data.order.order_code}`;
         setTimeout(() => { closeModal("cartModal"); openOrdersView(); }, 900);
-      } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+      } catch (e) {
+        msg.className = "msg err";
+        msg.textContent = e.message;
+      }
     }
 
-    function openAuthModal(tab = "login") { switchAuthTab(tab); document.getElementById("authModal").classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function openAuthModal(tab = "login") {
+      switchAuthTab(tab);
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
     function switchAuthTab(tab) {
       document.getElementById("tabLogin").classList.toggle("active", tab === "login");
-      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
-      document.getElementById("loginForm").style.display = tab === "login" ? "block" : "none";
-      document.getElementById("registerForm").styl
+      document.getEl
