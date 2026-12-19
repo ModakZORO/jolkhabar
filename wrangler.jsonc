@@ -3,14 +3,17 @@
   "main": "worker.js",
   "compatibility_date": "2026-10-27",
   "assets": {
-    "directory": ".",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "directory": "."
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "jolkhabar-db",
-      "database_id": "dd1fe19b-fa84-4590-95f6-6ffe30dfcbdc"
+      "database_id": "PASTE-EXACT-ID-FROM-D1-LIST"
     }
-  ]
+  ],
+  "vars": {
+    "SENDER_EMAIL": "no-reply@jolkhabar.dpdns.org"
+  }
 }
