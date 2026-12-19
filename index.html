@@ -16,125 +16,253 @@
     }
 
     body {
-      background-color: #0f1115;
-      color: #f3f4f6;
+      background-color: #0d0c0a;
+      background-image: radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.14) 0%, rgba(13, 12, 10, 0) 55%);
+      color: #f5f2ed;
       line-height: 1.6;
-      padding-bottom: 60px;
+      padding-bottom: 100px;
+      overflow-x: hidden;
     }
 
     header {
-      background: linear-gradient(180deg, rgba(239, 68, 68, 0.15) 0%, rgba(15, 17, 21, 0) 100%);
-      padding: 60px 20px 40px;
+      padding: 72px 20px 44px;
       text-align: center;
+      position: relative;
     }
 
     .brand-badge {
       display: inline-block;
-      background: #ef4444;
+      background: linear-gradient(135deg, #f97316, #d97706);
       color: #fff;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
-      padding: 6px 16px;
+      letter-spacing: 2px;
+      padding: 7px 18px;
       border-radius: 999px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.3);
     }
 
     h1 {
-      font-size: 2.5rem;
+      font-size: clamp(2.1rem, 5vw, 3rem);
       font-weight: 800;
-      letter-spacing: -0.5px;
-      margin-bottom: 12px;
-      color: #ffffff;
+      letter-spacing: -0.6px;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #ffffff 30%, #fdba74 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     p.tagline {
-      font-size: 1.1rem;
-      color: #9ca3af;
-      max-width: 500px;
+      font-size: 1.08rem;
+      color: #b5a99a;
+      max-width: 520px;
       margin: 0 auto;
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 24px;
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 28px;
-      margin-top: 30px;
+      gap: 30px;
+      margin-top: 32px;
+      perspective: 1200px;
     }
 
+    /* Card with 3D cardboard feel */
     .card {
-      background-color: #1a1d24;
-      border: 1px solid #282c37;
-      border-radius: 18px;
+      background: linear-gradient(180deg, #1b1713 0%, #14110e 100%);
+      border: 1px solid #30261d;
+      border-radius: 20px;
       overflow: hidden;
-      transition: transform 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     .card:hover {
-      transform: translateY(-4px);
-      border-color: #ef4444;
+      border-color: rgba(249, 115, 22, 0.65);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(249, 115, 22, 0.14);
+    }
+
+    /* Triggered when clicked like cardboard pressing back */
+    .card.card-pressed {
+      transform: perspective(1000px) translateZ(-36px) rotateX(6deg) scale(0.95) !important;
+      border-color: #fb923c;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7), inset 0 0 18px rgba(249, 115, 22, 0.18);
     }
 
     .image-wrapper {
       position: relative;
       width: 100%;
-      height: 230px;
+      height: 235px;
       overflow: hidden;
+      border-bottom: 1px solid #2a2119;
     }
 
     .image-wrapper img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.45s ease;
+    }
+
+    .card:hover .image-wrapper img {
+      transform: scale(1.06);
     }
 
     .content {
-      padding: 22px;
+      padding: 24px;
     }
 
     .category {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      color: #ef4444;
+      color: #fb923c;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 1.4px;
     }
 
     .title {
-      font-size: 1.35rem;
+      font-size: 1.38rem;
       font-weight: 700;
       margin: 6px 0 10px;
-      color: #ffffff;
+      color: #fff8f1;
     }
 
     .description {
       font-size: 0.95rem;
-      color: #9ca3af;
+      color: #b0a395;
+    }
+
+    .tap-hint {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: #8c7b6b;
+      transition: color 0.25s ease;
+    }
+
+    .card:hover .tap-hint {
+      color: #fdba74;
     }
 
     footer {
       text-align: center;
-      margin-top: 60px;
-      padding: 20px;
-      color: #6b7280;
+      margin-top: 72px;
+      padding: 24px 20px;
+      color: #7c6f62;
       font-size: 0.9rem;
-      border-top: 1px solid #20242e;
+      border-top: 1px solid #241c15;
+    }
+
+    /* Floating Robot Widget (Bottom Right) */
+    .robot-widget {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 999;
+    }
+
+    .speech-bubble {
+      max-width: 260px;
+      background: #1d1712;
+      border: 1px solid #f97316;
+      color: #fff3e6;
+      padding: 12px 16px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .speech-bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .robot-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #271e16, #140f0b);
+      border: 2px solid #f97316;
+      box-shadow: 0 10px 25px rgba(249, 115, 22, 0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: robotFloat 3.2s ease-in-out infinite;
+    }
+
+    .robot-btn:hover {
+      box-shadow: 0 14px 32px rgba(249, 115, 22, 0.45);
+      transform: scale(1.06);
+    }
+
+    .robot-btn.robot-hop {
+      animation: robotHop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes robotFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes robotHop {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-14px) rotate(-8deg) scale(1.08); }
+      70% { transform: translateY(-2px) rotate(6deg) scale(0.96); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+
+    .robot-eye {
+      fill: #fb923c;
+      transition: fill 0.2s ease;
+    }
+
+    .robot-btn.robot-hop .robot-eye {
+      fill: #fde68a;
+    }
+
+    @media (max-width: 520px) {
+      .speech-bubble {
+        max-width: 220px;
+        font-size: 0.82rem;
+      }
+      .robot-btn {
+        width: 60px;
+        height: 60px;
+      }
     }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="brand-badge">Fresh & Tasty</div>
+    <div class="brand-badge">Fresh &amp; Tasty</div>
     <h1>Jolkhabar Food Corner</h1>
-    <p class="tagline">Hot, fresh street food prepared daily with authentic flavours and crisp crunch.</p>
+    <p class="tagline">Hot, fresh street food prepared daily with authentic flavours, warm hospitality, and crisp crunch.</p>
   </header>
 
   <div class="container">
@@ -149,6 +277,7 @@
           <span class="category">Wok Special</span>
           <h2 class="title">Special Chowmein</h2>
           <p class="description">Wok-tossed noodles loaded with crunchy capsicum, shredded cabbage, sliced onions, and aromatic sauces.</p>
+          <span class="tap-hint">Tap card to press</span>
         </div>
       </div>
 
@@ -159,8 +288,9 @@
         </div>
         <div class="content">
           <span class="category">Roll Corner</span>
-          <h2 class="title">Crispy Egg & Paneer Roll</h2>
+          <h2 class="title">Crispy Egg &amp; Paneer Roll</h2>
           <p class="description">Flaky golden paratha wrapped with seasoned stuffing, fresh onions, green chilies, and a squeeze of lime.</p>
+          <span class="tap-hint">Tap card to press</span>
         </div>
       </div>
 
@@ -173,15 +303,42 @@
           <span class="category">Griddle Favorites</span>
           <h2 class="title">Tawa Stuffed Parathas</h2>
           <p class="description">Layered whole wheat parathas cooked golden on the tawa, served steaming hot with cooling curd and tangy pickle.</p>
+          <span class="tap-hint">Tap card to press</span>
         </div>
       </div>
 
     </div>
   </div>
 
+  <!-- Standing / Floating Robot Guide -->
+  <div class="robot-widget">
+    <div id="robotSpeech" class="speech-bubble" role="status" aria-live="polite">
+      Click me to see how Jolkhabar helps our community!
+    </div>
+    <button id="robotBtn" class="robot-btn" type="button" aria-label="Talk to Jolkhabar Robot">
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Antenna -->
+        <line x1="32" y1="8" x2="32" y2="18" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="32" cy="7" r="3.5" fill="#fde68a"/>
+        <!-- Head -->
+        <rect x="14" y="18" width="36" height="28" rx="9" fill="#2c2118" stroke="#fb923c" stroke-width="3"/>
+        <!-- Screen Face -->
+        <rect x="20" y="24" width="24" height="14" rx="4" fill="#120e0a"/>
+        <!-- Eyes -->
+        <circle class="robot-eye" cx="27" cy="31" r="3"/>
+        <circle class="robot-eye" cx="37" cy="31" r="3"/>
+        <!-- Smile -->
+        <path d="M26 42 Q32 45 38 42" stroke="#fdba74" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Body -->
+        <rect x="21" y="49" width="22" height="10" rx="4" fill="#f97316"/>
+      </svg>
+    </button>
+  </div>
+
   <footer>
     &copy; Jolkhabar Food Corner &bull; Fresh street delights every evening.
   </footer>
 
+  <script src="script.js"></script>
 </body>
 </html>
