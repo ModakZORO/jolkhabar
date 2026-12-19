@@ -1,412 +1,187 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jolkhabar | Tiffin &amp; Street Food Store</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jolkhabar | Street Food & Snacks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #2874f0;
-      --accent: #fb641b;
-      --bg: #f1f3f6;
-      --surface: #ffffff;
-      --text: #212121;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --success: #16a34a;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
 
-    .navbar { position: sticky; top: 0; z-index: 100; background: var(--primary); color: #fff; padding: 12px 20px; }
-    .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .logo { font-size: 1.3rem; font-weight: 800; cursor: pointer; }
-    .logo span { display: block; font-size: 0.7rem; font-weight: 500; color: #ffe500; }
-    .search-box { flex: 1; min-width: 180px; display: flex; background: #fff; border-radius: 4px; overflow: hidden; }
-    .search-box input { flex: 1; border: none; padding: 10px 12px; outline: none; }
-    .nav-actions { display: flex; gap: 8px; align-items: center; }
-    .btn-nav { background: #fff; color: var(--primary); border: none; padding: 8px 14px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
-    .btn-nav.outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.65); }
-    .cart-badge { background: var(--accent); color: #fff; padding: 2px 7px; border-radius: 999px; font-size: 0.75rem; margin-left: 4px; }
+    body {
+      background-color: #0f1115;
+      color: #f3f4f6;
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
 
-    .container { max-width: 1200px; margin: 18px auto; padding: 0 16px; }
-    .banner { background: linear-gradient(135deg, #1e3a8a, #2874f0); color: #fff; border-radius: 8px; padding: 24px; margin-bottom: 16px; }
-    .banner h1 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
+    header {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.15) 0%, rgba(15, 17, 21, 0) 100%);
+      padding: 60px 20px 40px;
+      text-align: center;
+    }
 
-    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
-    .cat-pill { background: #fff; border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .brand-badge {
+      display: inline-block;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-    .card { background: #fff; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
-    .card img { width: 100%; height: 190px; object-fit: cover; }
-    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
-    .cat-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .title { font-size: 1.05rem; font-weight: 700; margin: 4px 0 6px; }
-    .desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; flex: 1; }
-    .price-row { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; }
-    .price { font-size: 1.2rem; font-weight: 800; }
-    .mrp { font-size: 0.85rem; color: var(--muted); text-decoration: line-through; }
-    .off { font-size: 0.8rem; color: var(--success); font-weight: 700; }
-    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn { border: none; padding: 9px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
-    .btn-cart { background: #ff9f00; color: #fff; }
-    .btn-buy { background: var(--accent); color: #fff; }
-    .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; padding: 11px; border-radius: 4px; font-weight: 700; cursor: pointer; }
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
 
-    .panel { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px; }
-    .order-card { border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 12px; }
-    .order-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-    .status-badge { background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    p.tagline {
+      font-size: 1.1rem;
+      color: #9ca3af;
+      max-width: 500px;
+      margin: 0 auto;
+    }
 
-    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
-    .overlay.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 440px; border-radius: 8px; padding: 22px; position: relative; max-height: 90vh; overflow-y: auto; }
-    .close-btn { position: absolute; top: 10px; right: 14px; border: none; background: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
-    .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
-    .tab { flex: 1; text-align: center; padding: 10px; font-weight: 700; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
-    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
-    .field input, .field select { width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 4px; }
-    .otp-row { display: flex; gap: 8px; }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
 
-    .upi-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px; margin-bottom: 12px; text-align: center; }
-    .qr-wrap { display: flex; justify-content: center; margin: 10px auto; padding: 10px; background: #fff; border-radius: 8px; width: fit-content; border: 1px solid #dbeafe; }
-    .upi-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
-    .upi-link { display: inline-block; background: var(--success); color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 4px; font-weight: 700; font-size: 0.84rem; }
-    .copy-btn { background: #1e3a8a; color: #fff; border: none; padding: 8px 12px; border-radius: 4px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+      margin-top: 30px;
+    }
 
-    .msg { font-size: 0.84rem; margin-top: 8px; font-weight: 600; }
-    .msg.err { color: #dc2626; }
-    .msg.ok { color: var(--success); }
+    .card {
+      background-color: #1a1d24;
+      border: 1px solid #282c37;
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
 
-    footer { text-align: center; margin-top: 40px; padding: 20px; color: var(--muted); font-size: 0.85rem; }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #ef4444;
+    }
+
+    .image-wrapper {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      overflow: hidden;
+    }
+
+    .image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .content {
+      padding: 22px;
+    }
+
+    .category {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ef4444;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 6px 0 10px;
+      color: #ffffff;
+    }
+
+    .description {
+      font-size: 0.95rem;
+      color: #9ca3af;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      padding: 20px;
+      color: #6b7280;
+      font-size: 0.9rem;
+      border-top: 1px solid #20242e;
+    }
   </style>
 </head>
 <body>
 
-  <nav class="navbar">
-    <div class="nav-inner">
-      <div class="logo" onclick="showView('shop')">Jolkhabar <span>Tiffin &amp; Street Food</span></div>
-      <div class="search-box">
-        <input id="searchInput" type="text" placeholder="Search chowmein, roll, paratha..." oninput="renderProducts()" />
-      </div>
-      <div class="nav-actions">
-        <button class="btn-nav outline" onclick="openOrdersView()">My Orders</button>
-        <button class="btn-nav outline" onclick="openCart()">Cart <span class="cart-badge" id="cartCount">0</span></button>
-        <button class="btn-nav" id="authBtn" onclick="openAuthModal('login')">Login / Register</button>
-      </div>
-    </div>
-  </nav>
+  <header>
+    <div class="brand-badge">Fresh & Tasty</div>
+    <h1>Jolkhabar Food Corner</h1>
+    <p class="tagline">Hot, fresh street food prepared daily with authentic flavours and crisp crunch.</p>
+  </header>
 
-  <div class="container" id="shopView">
-    <div class="banner">
-      <h1>Jolkhabar Tiffin Corner</h1>
-      <p>Register with free Email OTP, login, scan the QR or pay <strong>jishankrmodak-1@oksbi</strong>, and keep your order history forever.</p>
-    </div>
-    <div class="categories" id="categoryBar"></div>
-    <div class="grid" id="productGrid"></div>
-  </div>
+  <div class="container">
+    <div class="grid">
 
-  <div class="container" id="ordersView" style="display:none;">
-    <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h2>My Order History</h2>
-        <button class="btn" style="background:var(--border);" onclick="showView('shop')">Back to Shop</button>
-      </div>
-      <div id="ordersList">Loading...</div>
-    </div>
-  </div>
-
-  <!-- Auth Modal -->
-  <div class="overlay" id="authModal">
-    <div class="modal">
-      <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
-      <div class="tabs">
-        <div class="tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</div>
-        <div class="tab" id="tabRegister" onclick="switchAuthTab('register')">Register (Email OTP)</div>
+      <!-- Item 1: Chowmein -->
+      <div class="card">
+        <div class="image-wrapper">
+          <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=800&q=80" alt="Special Stir-Fried Chowmein" loading="lazy">
+        </div>
+        <div class="content">
+          <span class="category">Wok Special</span>
+          <h2 class="title">Special Chowmein</h2>
+          <p class="description">Wok-tossed noodles loaded with crunchy capsicum, shredded cabbage, sliced onions, and aromatic sauces.</p>
+        </div>
       </div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="field">
-          <label>Email</label>
-          <input type="email" id="loginEmail" required placeholder="you@example.com" />
+      <!-- Item 2: Kolkata Rolls -->
+      <div class="card">
+        <div class="image-wrapper">
+          <img src="https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80" alt="Crispy Fried Roll" loading="lazy">
         </div>
-        <div class="field">
-          <label>Password</label>
-          <input type="password" id="loginPassword" required placeholder="Password" />
+        <div class="content">
+          <span class="category">Roll Corner</span>
+          <h2 class="title">Crispy Egg & Paneer Roll</h2>
+          <p class="description">Flaky golden paratha wrapped with seasoned stuffing, fresh onions, green chilies, and a squeeze of lime.</p>
         </div>
-        <button type="submit" class="btn-primary">Login</button>
-        <div class="msg" id="loginMsg"></div>
-      </form>
+      </div>
 
-      <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
-        <div class="field">
-          <label>Full Name</label>
-          <input type="text" id="regName" required placeholder="Your name" />
+      <!-- Item 3: Stuffed Parathas -->
+      <div class="card">
+        <div class="image-wrapper">
+          <img src="https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=800&q=80" alt="Hot Stuffed Parathas" loading="lazy">
         </div>
-        <div class="field">
-          <label>Email (Email OTP via Brevo)</label>
-          <div class="otp-row">
-            <input type="email" id="regEmail" required placeholder="you@example.com" />
-            <button type="button" class="btn btn-cart" onclick="sendOtp()">Send OTP</button>
-          </div>
+        <div class="content">
+          <span class="category">Griddle Favorites</span>
+          <h2 class="title">Tawa Stuffed Parathas</h2>
+          <p class="description">Layered whole wheat parathas cooked golden on the tawa, served steaming hot with cooling curd and tangy pickle.</p>
         </div>
-        <div class="field">
-          <label>6-Digit OTP</label>
-          <input type="text" id="regOtp" required maxlength="6" placeholder="123456" />
-        </div>
-        <div class="field">
-          <label>Password</label>
-          <input type="password" id="regPassword" required minlength="6" placeholder="Min 6 characters" />
-        </div>
-        <button type="submit" class="btn-primary">Verify &amp; Register</button>
-        <div class="msg" id="regMsg"></div>
-      </form>
+      </div>
+
     </div>
   </div>
 
-  <!-- Cart Modal -->
-  <div class="overlay" id="cartModal">
-    <div class="modal">
-      <button class="close-btn" onclick="closeModal('cartModal')">&times;</button>
-      <h3 style="margin-bottom:10px;">Your Cart</h3>
-      <div id="cartItems"></div>
-      <hr style="margin:12px 0;border:none;border-top:1px solid var(--border);" />
-      <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:12px;">
-        <span>Total</span>
-        <span id="cartTotal">₹0</span>
-      </div>
+  <footer>
+    &copy; Jolkhabar Food Corner &bull; Fresh street delights every evening.
+  </footer>
 
-      <div class="upi-box" id="upiQrBox">
-        <div style="font-size:0.86rem;"><strong>Scan to Pay UPI:</strong> jishankrmodak-1@oksbi</div>
-        <div class="qr-wrap" id="qrcode"></div>
-        <div class="upi-actions">
-          <a id="upiIntentLink" class="upi-link" href="#">Open UPI App</a>
-          <button type="button" class="copy-btn" onclick="copyUpiId()">Copy UPI ID</button>
-        </div>
-        <div id="copyStatus" class="msg ok" style="margin-top:4px;"></div>
-      </div>
-
-      <div class="field">
-        <label>Payment Method</label>
-        <select id="payMethod" onchange="updateUpiQr()">
-          <option value="UPI">UPI (jishankrmodak-1@oksbi)</option>
-          <option value="COD">Cash on Delivery</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Master Key (Optional — Admin Test Order Without Paying)</label>
-        <input type="password" id="masterKeyInput" placeholder="Leave blank for normal buyer" />
-      </div>
-      <button class="btn-primary" style="background:var(--accent);" onclick="placeOrder()">Save Order &amp; Receipt</button>
-      <div class="msg" id="orderMsg"></div>
-    </div>
-  </div>
-
-  <footer>&copy; Jolkhabar Tiffin Corner &bull; UPI: jishankrmodak-1@oksbi</footer>
-
-  <script>
-    const API_BASE = "https://jolkhabarsite.jishankrmodak.workers.dev";
-    const UPI_ID = "jishankrmodak-1@oksbi";
-    const PAYEE_NAME = "Jolkhabar Tiffin Corner";
-
-    const PRODUCTS = [
-      { id: 1, name: "Special Chowmein", category: "Wok Special", price: 60, mrp: 80, desc: "Wok-tossed noodles with crunchy capsicum, cabbage, onions, and sauces.", img: "Chowmin.jpg" },
-      { id: 2, name: "Crispy Egg & Paneer Roll", category: "Roll Corner", price: 55, mrp: 70, desc: "Flaky golden paratha wrapped with seasoned stuffing, onions, chilies, and lime.", img: "Some items.jpg" },
-      { id: 3, name: "Tawa Stuffed Parathas", category: "Griddle Favorites", price: 50, mrp: 65, desc: "Layered whole wheat parathas served hot with curd and pickle.", img: "Paratha.jpg" }
-    ];
-
-    let activeCategory = "All";
-    let cart = JSON.parse(localStorage.getItem("jkb_cart") || "[]");
-    let token = localStorage.getItem("jkb_token") || "";
-    let currentUser = JSON.parse(localStorage.getItem("jkb_user") || "null");
-
-    function showView(view) {
-      document.getElementById("shopView").style.display = view === "shop" ? "block" : "none";
-      document.getElementById("ordersView").style.display = view === "orders" ? "block" : "none";
-    }
-
-    function updateAuthUI() {
-      const btn = document.getElementById("authBtn");
-      if (currentUser) {
-        btn.textContent = `${currentUser.name.split(" ")[0]} (Logout)`;
-        btn.onclick = logout;
-      } else {
-        btn.textContent = "Login / Register";
-        btn.onclick = () => openAuthModal("login");
-      }
-    }
-
-    function logout() {
-      token = "";
-      currentUser = null;
-      localStorage.removeItem("jkb_token");
-      localStorage.removeItem("jkb_user");
-      updateAuthUI();
-      showView("shop");
-    }
-
-    function renderCategories() {
-      const cats = ["All", ...new Set(PRODUCTS.map((p) => p.category))];
-      document.getElementById("categoryBar").innerHTML = cats
-        .map((c) => `<div class="cat-pill ${c === activeCategory ? "active" : ""}" onclick="setCategory('${c}')">${c}</div>`)
-        .join("");
-    }
-
-    function setCategory(c) {
-      activeCategory = c;
-      renderCategories();
-      renderProducts();
-    }
-
-    function renderProducts() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const list = PRODUCTS.filter(
-        (p) =>
-          (activeCategory === "All" || p.category === activeCategory) &&
-          (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
-      );
-      document.getElementById("productGrid").innerHTML = list.map((p) => {
-        const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
-        return `<div class="card">
-          <img src="${p.img}" alt="${p.name}" loading="lazy" />
-          <div class="card-body">
-            <div class="cat-label">${p.category}</div>
-            <div class="title">${p.name}</div>
-            <div class="desc">${p.desc}</div>
-            <div class="price-row"><span class="price">₹${p.price}</span><span class="mrp">₹${p.mrp}</span><span class="off">${off}% off</span></div>
-            <div class="card-actions">
-              <button class="btn btn-cart" onclick="addToCart(${p.id})">Add to Cart</button>
-              <button class="btn btn-buy" onclick="buyNow(${p.id})">Buy Now</button>
-            </div>
-          </div>
-        </div>`;
-      }).join("");
-    }
-
-    function addToCart(id) {
-      if (!currentUser) { openAuthModal("register"); return; }
-      const item = cart.find((i) => i.id === id);
-      if (item) item.qty += 1;
-      else {
-        const p = PRODUCTS.find((x) => x.id === id);
-        cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
-      }
-      saveCart();
-    }
-
-    function buyNow(id) {
-      if (!currentUser) { openAuthModal("register"); return; }
-      addToCart(id);
-      openCart();
-    }
-
-    function saveCart() {
-      localStorage.setItem("jkb_cart", JSON.stringify(cart));
-      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
-    }
-
-    function updateUpiQr() {
-      const method = document.getElementById("payMethod").value;
-      const box = document.getElementById("upiQrBox");
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-
-      if (method !== "UPI" || total <= 0) {
-        box.style.display = "none";
-        return;
-      }
-      box.style.display = "block";
-
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${total}&cu=INR`;
-      document.getElementById("upiIntentLink").href = upiUrl;
-
-      const qrEl = document.getElementById("qrcode");
-      qrEl.innerHTML = "";
-      if (typeof QRCode !== "undefined") {
-        new QRCode(qrEl, { text: upiUrl, width: 164, height: 164 });
-      } else {
-        qrEl.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">QR library loading — tap "Open UPI App"</span>`;
-      }
-    }
-
-    function copyUpiId() {
-      navigator.clipboard?.writeText(UPI_ID);
-      const st = document.getElementById("copyStatus");
-      st.textContent = `Copied: ${UPI_ID}`;
-      setTimeout(() => { st.textContent = ""; }, 2000);
-    }
-
-    function openCart() {
-      if (!currentUser) { openAuthModal("login"); return; }
-      renderCartItems();
-      document.getElementById("cartModal").classList.add("open");
-      setTimeout(updateUpiQr, 60);
-    }
-
-    function renderCartItems() {
-      const box = document.getElementById("cartItems");
-      if (!cart.length) {
-        box.innerHTML = `<p style="color:var(--muted);font-size:0.9rem;">Cart is empty.</p>`;
-        document.getElementById("cartTotal").textContent = "₹0";
-        return;
-      }
-      box.innerHTML = cart.map((i, idx) => `<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>${i.name} × ${i.qty}</span><span><strong>₹${i.price * i.qty}</strong> <button onclick="removeCartItem(${idx})" style="border:none;background:none;color:#dc2626;cursor:pointer;">✕</button></span></div>`).join("");
-      document.getElementById("cartTotal").textContent = `₹${cart.reduce((s, i) => s + i.price * i.qty, 0)}`;
-    }
-
-    function removeCartItem(idx) {
-      cart.splice(idx, 1);
-      saveCart();
-      renderCartItems();
-      updateUpiQr();
-    }
-
-    async function placeOrder() {
-      const msg = document.getElementById("orderMsg");
-      if (!cart.length) { msg.className = "msg err"; msg.textContent = "Cart is empty."; return; }
-      const totalAmount = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      msg.className = "msg";
-      msg.textContent = "Saving order...";
-      try {
-        const res = await fetch(`${API_BASE}/api/orders`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({
-            items: cart,
-            totalAmount,
-            paymentMethod: document.getElementById("payMethod").value,
-            masterKeyOverride: document.getElementById("masterKeyInput").value.trim()
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Order failed");
-        cart = [];
-        saveCart();
-        document.getElementById("masterKeyInput").value = "";
-        msg.className = "msg ok";
-        msg.textContent = `Saved! Order #${data.order.order_code}`;
-        setTimeout(() => { closeModal("cartModal"); openOrdersView(); }, 900);
-      } catch (e) {
-        msg.className = "msg err";
-        msg.textContent = e.message;
-      }
-    }
-
-    function openAuthModal(tab = "login") {
-      switchAuthTab(tab);
-      document.getElementById("authModal").classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function switchAuthTab(tab) {
-      document.getElementById("tabLogin").classList.toggle("active", tab === "login");
-      document.getEl
+</body>
+</html>
