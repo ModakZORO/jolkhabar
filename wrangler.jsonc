@@ -10,10 +10,11 @@
     {
       "binding": "DB",
       "database_name": "jolkhabar-db",
-      "database_id": "PASTE-EXACT-ID-FROM-D1-LIST"
+      "database_id": "dd1fd19b-fa84-4590-95f6-6ffe30dfcbdc"
     }
   ],
   "vars": {
     "SENDER_EMAIL": "no-reply@jolkhabar.dpdns.org"
   }
 }
+
